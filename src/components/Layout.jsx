@@ -3,7 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useLocation, useOutlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import Preloader from './Preloader';
+import Preloader, { SESSION_KEY } from './Preloader';
 import PageTransition from './PageTransition';
 
 function AnimatedOutlet() {
@@ -20,7 +20,7 @@ function AnimatedOutlet() {
 export default function Layout() {
   const [ready, setReady] = useState(() => {
     if (typeof window === 'undefined') return false;
-    return sessionStorage.getItem('studio_has_loaded') === '1';
+    return sessionStorage.getItem(SESSION_KEY) === '1';
   });
 
   useEffect(() => {

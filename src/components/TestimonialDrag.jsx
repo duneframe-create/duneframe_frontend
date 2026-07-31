@@ -67,7 +67,9 @@ export default function TestimonialDrag({ items, index, onChange }) {
     document.body.style.userSelect = 'none';
   };
 
-  const item = items[index];
+  const item = items?.[index];
+  if (!item) return null;
+
   const dragProgress = Math.min(1, Math.abs(offset) / 220);
 
   const slideVariants = {

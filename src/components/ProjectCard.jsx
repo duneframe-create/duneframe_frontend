@@ -22,10 +22,6 @@ function resolveMedia(url) {
 function resolvePreviewVideo(videoUrl) {
   if (!videoUrl) return null;
   if (videoUrl.startsWith('http') || videoUrl.startsWith('blob:')) return videoUrl;
-  // Seed placeholder — use a free sample so hover preview works in development
-  if (videoUrl === 'sample.mp4' || !videoUrl.includes('/')) {
-    return 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4';
-  }
   return resolveMedia(videoUrl);
 }
 

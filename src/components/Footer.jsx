@@ -34,13 +34,6 @@ const pageLinks = [
   { to: '/about', label: 'Careers' },
 ];
 
-const FALLBACK_SOCIALS = [
-  { label: 'Facebook', href: 'https://facebook.com' },
-  { label: 'Instagram', href: 'https://instagram.com' },
-  { label: 'YouTube', href: 'https://youtube.com' },
-  { label: 'Twitter', href: 'https://twitter.com' },
-];
-
 function telHref(phone) {
   const digits = String(phone || '').replace(/[^\d+]/g, '');
   return digits ? `tel:${digits}` : '#';
@@ -83,9 +76,9 @@ function FooterCol({ title, links, caps = false }) {
 
 export default function Footer() {
   const [showTop, setShowTop] = useState(false);
-  const [email, setEmail] = useState('studio.contact@example.com');
-  const [phone, setPhone] = useState('+ (406) 555-0120');
-  const [socials, setSocials] = useState(FALLBACK_SOCIALS);
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [socials, setSocials] = useState([]);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 500);
@@ -102,9 +95,9 @@ export default function Footer() {
         if (!active || !data) return;
         if (data.email) setEmail(data.email);
         if (data.phone) setPhone(data.phone);
-        if (Array.isArray(data.socials) && data.socials.length) setSocials(data.socials);
+        if (Array.isArray(data.socials)) setSocials(data.socials);
       } catch {
-        // Keep fallback
+        // leave empty — content comes from DB
       }
     })();
     return () => {

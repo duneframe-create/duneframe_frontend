@@ -8,36 +8,8 @@ import ServicesShowcase from '../components/ServicesShowcase';
 import AwardsCarousel from '../components/AwardsCarousel';
 import TestimonialDrag from '../components/TestimonialDrag';
 import TeamMemberCard from '../components/TeamMemberCard';
-import { getAwards, getFeaturedProjects, getPartners, getPosts, getPrinciples, getSettings, getTeam, getTestimonials, mediaUrl } from '../lib/api';
+import { getHome, mediaUrl } from '../lib/api';
 import { ensureGsap, fadeUpOnScroll, fadeUpStagger, shouldSkipMotion } from '../lib/gsapSetup';
-
-const FALLBACK_PRINCIPLES = [
-  {
-    title: 'Take action',
-    copy: 'We bring your ideas to life with precision, creativity, and a commitment to excellence.',
-    icon: 'target',
-  },
-  {
-    title: 'Innovation',
-    copy: 'We bring your ideas to life with precision, creativity, and a commitment to excellence.',
-    icon: 'bulb',
-  },
-  {
-    title: 'Be honest',
-    copy: 'We bring your ideas to life with precision, creativity, and a commitment to excellence.',
-    icon: 'thumb',
-  },
-  {
-    title: 'Unique projects',
-    copy: 'We bring your ideas to life with precision, creativity, and a commitment to excellence.',
-    icon: 'phone',
-  },
-  {
-    title: 'Experience',
-    copy: 'We bring your ideas to life with precision, creativity, and a commitment to excellence.',
-    icon: 'camera',
-  },
-];
 
 const stats = [
   { value: 25, suffix: '+', label: 'years in business' },
@@ -110,131 +82,20 @@ function PrincipleCard({ item }) {
     </article>
   );
 }
-const FALLBACK_AWARDS = [
-  {
-    year: '2020',
-    count: 'x1',
-    badge: 'WINNER\nPRAGUE INTERNATIONAL\nFILM FESTIVAL\n2021',
-    title: 'Most Reviewed - Video Production Companies',
-  },
-  {
-    year: '2020',
-    count: 'x2',
-    badge: 'WINNER\nNY MOVIE AWARDS\nFILM FESTIVAL\n2021',
-    title: 'Top Creative Agencies',
-  },
-  {
-    year: '2021',
-    count: 'x1',
-    badge: 'WINNER\nHOLLYWOOD GOLD\nAWARDS 2021',
-    title: 'Top Video Production Company',
-  },
-  {
-    year: '2023',
-    count: 'x4',
-    badge: 'WINNER\nDAS GOLDENE STADTTOR\nFILM FESTIVAL 2012',
-    title: 'Top 5 Best of Media Websites',
-  },
-  {
-    year: '2024',
-    count: 'x2',
-    badge: 'WINNER\nCANNES FILM\nFESTIVAL 2024',
-    title: 'Top 10 Best of Mobile App Design',
-  },
-];
-
-const FALLBACK_CLIENTS = [
-  'prime video',
-  'film',
-  'rumble',
-  'dpgmedia',
-  'cameo',
-  'max',
-  'dotmedia',
-  'Blendle',
-  'studio 45',
-  'TiVo',
-];
-
-const FALLBACK_AVATARS = [
-  'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=120',
-  'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=120',
-  'https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=120',
-  'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=120',
-];
-
-const FALLBACK_TESTIMONIALS = [
-  {
-    quote:
-      "DUNE FRAME's hard-working and skilled team were a pleasure to work with on our product videos. Communication was excellent from pre to post-production.",
-    name: 'James Moore',
-    role: 'Digital Marketing Manager',
-  },
-  {
-    quote:
-      'They turned a rough brief into a film that felt completely on-brand — sharp edit, strong story, zero drama.',
-    name: 'Sara Chen',
-    role: 'Brand Director',
-  },
-  {
-    quote:
-      'From day one the team understood the tone we needed. Delivery was fast and the final cut exceeded expectations.',
-    name: 'Marcus Lee',
-    role: 'Head of Content',
-  },
-  {
-    quote:
-      'A rare studio that balances creativity with process. Our campaign assets looked premium across every platform.',
-    name: 'Priya Nair',
-    role: 'Marketing Lead',
-  },
-];
-
-const FALLBACK_POSTS = [
-  {
-    tag: 'Company Insights',
-    title: 'Visual Storytelling for Brands: Turning Viewers into Loyal Customers',
-    date: 'May 29, 2025',
-    image: 'https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  },
-  {
-    tag: 'Company Insights',
-    title: 'The ROI of Story: Measuring the Impact of Emotion-Driven Content',
-    date: 'May 29, 2025',
-    image: 'https://images.pexels.com/photos/1117132/pexels-photo-1117132.jpeg?auto=compress&cs=tinysrgb&w=800',
-  },
-  {
-    tag: 'Tips & Tricks',
-    title: 'The Psychology Behind Great Video Ads: Design That Resonates',
-    date: 'May 29, 2025',
-    image: 'https://images.pexels.com/photos/3379943/pexels-photo-3379943.jpeg?auto=compress&cs=tinysrgb&w=800',
-  },
-];
-
-const FALLBACK_INTRO_IMAGES = [
-  'https://images.pexels.com/photos/1209611/pexels-photo-1209611.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'https://images.pexels.com/photos/66134/pexels-photo-66134.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'https://images.pexels.com/photos/3379943/pexels-photo-3379943.jpeg?auto=compress&cs=tinysrgb&w=900',
-];
-
-const FALLBACK_HERO_VIDEO =
-  'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4';
-const FALLBACK_HERO_POSTER =
-  'https://images.pexels.com/photos/1117132/pexels-photo-1117132.jpeg?auto=compress&cs=tinysrgb&w=1800';
 
 export default function Home() {
   const [projects, setProjects] = useState([]);
   const [team, setTeam] = useState([]);
-  const [principles, setPrinciples] = useState(FALLBACK_PRINCIPLES);
-  const [awards, setAwards] = useState(FALLBACK_AWARDS);
-  const [clients, setClients] = useState(FALLBACK_CLIENTS);
-  const [clientAvatars, setClientAvatars] = useState(FALLBACK_AVATARS);
-  const [clientsCount, setClientsCount] = useState('25k+');
-  const [testimonials, setTestimonials] = useState(FALLBACK_TESTIMONIALS);
-  const [blogPosts, setBlogPosts] = useState(FALLBACK_POSTS);
-  const [heroVideoUrl, setHeroVideoUrl] = useState(FALLBACK_HERO_VIDEO);
-  const [heroPosterUrl, setHeroPosterUrl] = useState(FALLBACK_HERO_POSTER);
-  const [introImages, setIntroImages] = useState(FALLBACK_INTRO_IMAGES);
+  const [principles, setPrinciples] = useState([]);
+  const [awards, setAwards] = useState([]);
+  const [clients, setClients] = useState([]);
+  const [clientAvatars, setClientAvatars] = useState([]);
+  const [clientsCount, setClientsCount] = useState('');
+  const [testimonials, setTestimonials] = useState([]);
+  const [blogPosts, setBlogPosts] = useState([]);
+  const [heroVideoUrl, setHeroVideoUrl] = useState('');
+  const [heroPosterUrl, setHeroPosterUrl] = useState('');
+  const [introImages, setIntroImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [testimonialIndex, setTestimonialIndex] = useState(0);
@@ -248,79 +109,72 @@ export default function Home() {
   useEffect(() => {
     let active = true;
 
+    const applyHome = (data) => {
+      if (!active || !data) return false;
+
+      setProjects((data.projects || []).slice(0, 4));
+      setTeam((data.team || []).slice(0, 4));
+
+      if (Array.isArray(data.principles) && data.principles.length) {
+        setPrinciples(
+          data.principles.map((item) => ({
+            title: item.title || 'Principle',
+            copy: item.description || '',
+            icon: item.icon || 'target',
+          }))
+        );
+      }
+      if (Array.isArray(data.awards) && data.awards.length) {
+        setAwards(data.awards);
+      }
+      if (Array.isArray(data.partners) && data.partners.length) {
+        setClients(data.partners.map((p) => p.name));
+      }
+      if (Array.isArray(data.testimonials) && data.testimonials.length) {
+        setTestimonials(
+          data.testimonials.map((t) => ({
+            quote: t.quote,
+            name: t.name,
+            role: t.role || '',
+          }))
+        );
+      }
+      if (Array.isArray(data.posts) && data.posts.length) {
+        setBlogPosts(
+          data.posts.map((p) => ({
+            tag: p.tag || '',
+            title: p.title,
+            date: p.date || '',
+            image: mediaUrl(p.image),
+          }))
+        );
+      }
+      if (data.settings) {
+        const settings = data.settings;
+        if (settings.clientsCount) setClientsCount(settings.clientsCount);
+        if (Array.isArray(settings.partnerAvatars) && settings.partnerAvatars.length) {
+          setClientAvatars(settings.partnerAvatars.map((src) => mediaUrl(src)));
+        }
+        if (settings.heroVideoUrl) {
+          setHeroVideoUrl(mediaUrl(settings.heroVideoUrl));
+        }
+        if (settings.heroPosterUrl) {
+          setHeroPosterUrl(mediaUrl(settings.heroPosterUrl));
+        }
+        if (Array.isArray(settings.introImages) && settings.introImages.length) {
+          setIntroImages(settings.introImages.map((src) => mediaUrl(src)));
+        }
+      }
+      return true;
+    };
+
     (async () => {
       try {
-        const [
-          featuredRes,
-          teamRes,
-          principlesRes,
-          awardsRes,
-          partnersRes,
-          testimonialsRes,
-          postsRes,
-          settingsRes,
-        ] = await Promise.all([
-          getFeaturedProjects(),
-          getTeam(),
-          getPrinciples(),
-          getAwards(),
-          getPartners(),
-          getTestimonials(),
-          getPosts(),
-          getSettings(),
-        ]);
-        if (!active) return;
-        setProjects((featuredRes.data || []).slice(0, 4));
-        setTeam((teamRes.data || []).slice(0, 4));
-        if (Array.isArray(principlesRes.data) && principlesRes.data.length) {
-          setPrinciples(
-            principlesRes.data.map((item) => ({
-              title: item.title || 'Principle',
-              copy: item.description || '',
-              icon: item.icon || 'target',
-            }))
-          );
-        }
-        if (Array.isArray(awardsRes.data) && awardsRes.data.length) {
-          setAwards(awardsRes.data);
-        }
-        if (Array.isArray(partnersRes.data) && partnersRes.data.length) {
-          setClients(partnersRes.data.map((p) => p.name));
-        }
-        if (Array.isArray(testimonialsRes.data) && testimonialsRes.data.length) {
-          setTestimonials(
-            testimonialsRes.data.map((t) => ({
-              quote: t.quote,
-              name: t.name,
-              role: t.role || '',
-            }))
-          );
-        }
-        if (Array.isArray(postsRes.data) && postsRes.data.length) {
-          setBlogPosts(
-            postsRes.data.map((p) => ({
-              tag: p.tag || '',
-              title: p.title,
-              date: p.date || '',
-              image: mediaUrl(p.image),
-            }))
-          );
-        }
-        if (settingsRes.data) {
-          if (settingsRes.data.clientsCount) setClientsCount(settingsRes.data.clientsCount);
-          if (Array.isArray(settingsRes.data.partnerAvatars) && settingsRes.data.partnerAvatars.length) {
-            setClientAvatars(settingsRes.data.partnerAvatars.map((src) => mediaUrl(src)));
-          }
-          if (settingsRes.data.heroVideoUrl) {
-            setHeroVideoUrl(mediaUrl(settingsRes.data.heroVideoUrl));
-          }
-          if (settingsRes.data.heroPosterUrl) {
-            setHeroPosterUrl(mediaUrl(settingsRes.data.heroPosterUrl));
-          }
-          if (Array.isArray(settingsRes.data.introImages) && settingsRes.data.introImages.length) {
-            setIntroImages(settingsRes.data.introImages.map((src) => mediaUrl(src)));
-          }
-        }
+        const prefetched = await window.__HOME_PREFETCH__;
+        if (applyHome(prefetched)) return;
+
+        const { data } = await getHome();
+        applyHome(data);
       } catch (err) {
         if (active) setError(err.response?.data?.message || 'Failed to load homepage content');
       } finally {
@@ -395,19 +249,25 @@ export default function Home() {
   useEffect(() => {
     if (loading || !projectsRef.current) return undefined;
 
+    const { ScrollTrigger } = ensureGsap();
     const cards = projectsRef.current.querySelectorAll('.project-card');
     const tween = fadeUpStagger(cards, {
       y: 56,
-      scaleFrom: 0.98,
+      scaleFrom: 1,
       stagger: 0.12,
+      clearProps: 'transform',
       scrollTrigger: {
         trigger: projectsRef.current,
         start: 'top 78%',
         toggleActions: 'play none none none',
       },
+      onComplete: () => ScrollTrigger.refresh(),
     });
 
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+
     return () => {
+      window.clearTimeout(refreshTimer);
       tween?.scrollTrigger?.kill();
       tween?.kill();
     };
@@ -432,12 +292,14 @@ export default function Home() {
                   playsInline
                   preload="metadata"
                 />
-              ) : (
+              ) : heroPosterUrl ? (
                 <img
-                  src={heroPosterUrl || FALLBACK_HERO_POSTER}
+                  src={heroPosterUrl}
                   alt=""
                   className="h-full w-full object-cover opacity-55"
                 />
+              ) : (
+                <div className="h-full w-full bg-ink" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/30" />
             </div>
@@ -763,15 +625,21 @@ export default function Home() {
                   </div>
                 </div>
                 <p className="mt-4 text-sm text-ink/55">
-                  More than <span className="font-bold text-ink">{clientsCount}</span> happy clients
+                  {clientsCount ? (
+                    <>
+                      More than <span className="font-bold text-ink">{clientsCount}</span> happy clients
+                    </>
+                  ) : null}
                 </p>
               </div>
 
-              <TestimonialDrag
-                items={testimonials}
-                index={testimonialIndex}
-                onChange={setTestimonialIndex}
-              />
+              {testimonials.length ? (
+                <TestimonialDrag
+                  items={testimonials}
+                  index={testimonialIndex}
+                  onChange={setTestimonialIndex}
+                />
+              ) : null}
             </div>
 
             <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 md:grid-cols-5 md:gap-1">

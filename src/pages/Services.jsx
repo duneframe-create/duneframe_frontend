@@ -4,32 +4,9 @@ import PageTransition from '../components/PageTransition';
 import { fadeUpOnScroll } from '../lib/gsapSetup';
 import { getServices } from '../lib/api';
 
-const FALLBACK_SERVICES = [
-  {
-    title: 'Video productions',
-    copy: 'End-to-end production for commercials, branded content, and campaign films — from treatment to final cut.',
-  },
-  {
-    title: 'Documentary & stories',
-    copy: 'Long-form and short-form storytelling that captures people, places, and process with cinematic restraint.',
-  },
-  {
-    title: 'Music videos',
-    copy: 'Visual worlds built around rhythm, performance, and light — designed to travel across platforms.',
-  },
-  {
-    title: 'Brand films',
-    copy: 'Identity-driven films that clarify positioning and help audiences feel who you are.',
-  },
-  {
-    title: 'Content creation',
-    copy: 'Flexible shoot packages for social, product drops, launches, and always-on brand channels.',
-  },
-];
-
 export default function Services() {
   const pageRef = useRef(null);
-  const [services, setServices] = useState(FALLBACK_SERVICES);
+  const [services, setServices] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +14,7 @@ export default function Services() {
       try {
         const { data } = await getServices();
         if (!active) return;
-        if (Array.isArray(data) && data.length) {
+        if (Array.isArray(data)) {
           setServices(
             data.map((item) => ({
               title: item.title || 'Service',
@@ -46,7 +23,7 @@ export default function Services() {
           );
         }
       } catch {
-        // Keep fallback list
+        // leave empty — content comes from DB
       }
     })();
     return () => {

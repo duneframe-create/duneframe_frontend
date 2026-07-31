@@ -10,12 +10,12 @@ const initialForm = {
   message: '',
 };
 
-const FALLBACK_CONTACT = {
-  email: 'hello@studio.example',
-  phone: '+(084) 123 - 456 88',
-  addressLine1: '401 Broadway, 24th Floor',
-  addressLine2: 'Orchard View, London',
-  hours: 'Mon–Fri, 10:00 – 18:00',
+const emptyContact = {
+  email: '',
+  phone: '',
+  addressLine1: '',
+  addressLine2: '',
+  hours: '',
 };
 
 function telHref(phone) {
@@ -25,7 +25,7 @@ function telHref(phone) {
 
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
-  const [contact, setContact] = useState(FALLBACK_CONTACT);
+  const [contact, setContact] = useState(emptyContact);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
@@ -38,14 +38,14 @@ export default function Contact() {
         const { data } = await getSettings();
         if (!active || !data) return;
         setContact({
-          email: data.email || FALLBACK_CONTACT.email,
-          phone: data.phone || FALLBACK_CONTACT.phone,
-          addressLine1: data.addressLine1 || FALLBACK_CONTACT.addressLine1,
-          addressLine2: data.addressLine2 || FALLBACK_CONTACT.addressLine2,
-          hours: data.hours || FALLBACK_CONTACT.hours,
+          email: data.email || '',
+          phone: data.phone || '',
+          addressLine1: data.addressLine1 || '',
+          addressLine2: data.addressLine2 || '',
+          hours: data.hours || '',
         });
       } catch {
-        // Keep fallback
+        // leave empty — content comes from DB
       }
     })();
     return () => {

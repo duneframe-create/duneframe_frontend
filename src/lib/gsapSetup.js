@@ -47,6 +47,9 @@ export function fadeUpStagger(targets, options = {}) {
       ease: options.ease ?? 'power3.out',
       scrollTrigger: options.scrollTrigger,
       delay: options.delay ?? 0,
+      // Leave no residual transform matrix on parents that use CSS perspective.
+      clearProps: options.clearProps ?? 'transform',
+      onComplete: options.onComplete,
     }
   );
 }

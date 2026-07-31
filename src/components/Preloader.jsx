@@ -2,7 +2,18 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
-const SESSION_KEY = 'dune_frame_has_loaded';
+export const SESSION_KEY = 'dune_frame_has_loaded';
+
+function waitForHomeData() {
+  const prefetch = window.__HOME_PREFETCH__;
+  if (prefetch && typeof prefetch.then === 'function') {
+    return prefetch.then(
+      () => true,
+      () => true // still finish loader if API fails
+    );
+  }
+  return Promise.resolve(true);
+}
 
 export default function Preloader({ onDone }) {
   const reduced = usePrefersReducedMotion();
@@ -30,22 +41,51 @@ export default function Preloader({ onDone }) {
     }
 
     document.body.style.overflow = 'hidden';
+    let cancelled = false;
+    let creepControls = null;
+    let finishControls = null;
 
-    const controls = animate(progress, 100, {
-      duration: 1.6,
-      ease: [0.22, 1, 0.36, 1],
-      onComplete: () => {
-        sessionStorage.setItem(SESSION_KEY, '1');
-        setTimeout(() => {
-          setVisible(false);
-          document.body.style.overflow = '';
-          onDone?.();
-        }, 280);
-      },
+    const finish = () => {
+      if (cancelled) return;
+      sessionStorage.setItem(SESSION_KEY, '1');
+      window.setTimeout(() => {
+        if (cancelled) return;
+        setVisible(false);
+        document.body.style.overflow = '';
+        onDone?.();
+      }, 280);
+    };
+
+    // Creep toward 90% while waiting — never hits 100 until data is ready.
+    creepControls = animate(progress, 90, {
+      duration: 12,
+      ease: 'linear',
+    });
+
+    const started = performance.now();
+
+    Promise.all([waitForHomeData(), document.fonts?.ready ?? Promise.resolve()]).then(() => {
+      if (cancelled) return;
+      creepControls?.stop();
+
+      const elapsed = performance.now() - started;
+      // Brief settle so 100% is readable even on instant cache hits.
+      const delay = Math.max(0, 320 - elapsed);
+
+      window.setTimeout(() => {
+        if (cancelled) return;
+        finishControls = animate(progress, 100, {
+          duration: 0.4,
+          ease: [0.22, 1, 0.36, 1],
+          onComplete: finish,
+        });
+      }, delay);
     });
 
     return () => {
-      controls.stop();
+      cancelled = true;
+      creepControls?.stop();
+      finishControls?.stop();
       document.body.style.overflow = '';
     };
   }, [visible, reduced, progress, onDone]);

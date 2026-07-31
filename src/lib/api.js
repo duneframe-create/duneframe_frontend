@@ -28,6 +28,7 @@ api.interceptors.request.use((config) => {
 export const getProjects = (params = {}) => api.get('/projects', { params });
 export const getFeaturedProjects = () => api.get('/projects', { params: { featured: true } });
 export const getProjectBySlug = (slug) => api.get(`/projects/${slug}`);
+export const getHome = () => api.get('/home');
 export const createProject = (payload) => api.post('/projects', payload);
 export const updateProject = (id, payload) => api.put(`/projects/${id}`, payload);
 export const deleteProject = (id) => api.delete(`/projects/${id}`);

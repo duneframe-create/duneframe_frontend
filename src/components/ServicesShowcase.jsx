@@ -6,33 +6,6 @@ import { getServices, mediaUrl } from '../lib/api';
 const COLLAPSED_H = 300;
 const EXPANDED_H = 440;
 
-const FALLBACK_SERVICES = [
-  {
-    id: '01',
-    title: 'Video productions',
-    copy: 'An international digital design studio reimagining how people connect with brands.',
-    video: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-  },
-  {
-    id: '02',
-    title: 'Digital media',
-    copy: 'We prioritize flexibility, streamlined processes, and creative that positively impacts your business.',
-    video: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-  },
-  {
-    id: '03',
-    title: 'Commercial',
-    copy: 'We are dedicated to transforming businesses by providing expert consulting services.',
-    video: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
-  },
-  {
-    id: '04',
-    title: 'Content creation',
-    copy: 'We are a creative production company that specializes in crafting unique stories to help you better connect with your customers.',
-    video: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
-  },
-];
-
 function mapService(item, index) {
   const n = String(index + 1).padStart(2, '0');
   return {
@@ -258,7 +231,7 @@ function HeadingSwap({ text, subtitle }) {
 }
 
 export default function ServicesShowcase() {
-  const [services, setServices] = useState(FALLBACK_SERVICES);
+  const [services, setServices] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const active = services.find((s) => s.id === activeId);
 
@@ -268,11 +241,11 @@ export default function ServicesShowcase() {
       try {
         const { data } = await getServices();
         if (!activeFetch) return;
-        if (Array.isArray(data) && data.length) {
+        if (Array.isArray(data)) {
           setServices(data.map(mapService));
         }
       } catch {
-        // Keep fallback list
+        // leave empty — content comes from DB
       }
     })();
     return () => {
@@ -280,6 +253,7 @@ export default function ServicesShowcase() {
     };
   }, []);
 
+  if (!services.length) return null;
   return (
     <section className="bg-[#f3f3f3] text-ink">
       <div className="mx-auto w-full max-w-[90rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
