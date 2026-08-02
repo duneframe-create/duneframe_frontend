@@ -5,10 +5,37 @@
 @layer base {
   html {
     @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Lenis: avoid native smooth fighting the inertia scroll */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  html.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  html.lenis-stopped {
+    overflow: clip;
   }
 
   body {
     @apply bg-ink text-bone font-sans antialiased;
+    overflow-x: clip;
+  }
+
+  #root {
+    overflow-x: clip;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -24,11 +51,11 @@
 
 @layer components {
   .container-pad {
-    @apply mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[90rem] px-4 sm:px-8 md:px-10 lg:px-12;
   }
 
   .section-y {
-    @apply py-16 sm:py-20 lg:py-28;
+    @apply py-12 sm:py-16 md:py-20 lg:py-28;
   }
 
   .btn-primary {

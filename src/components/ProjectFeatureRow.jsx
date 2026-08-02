@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ensureGsap, shouldSkipMotion } from '../lib/gsapSetup';
 import { mediaUrl } from '../lib/api';
+import { useIsMobile, useIsTablet, usePrefersFinePointer } from '../hooks/useMediaQuery';
 
 function resolvePreviewVideo(videoUrl) {
   if (!videoUrl) return null;
@@ -18,31 +19,24 @@ const categoryLabel = {
 };
 
 /**
- * Scroll pose: edges tilt + soft trapezoid; center of viewport = flat.
+ * Scroll pose: tilt in/out of viewport; center = flat.
+ * Mobile uses a softer max angle so cards stay readable.
  */
-function poseFromProgress(progress) {
+function poseFromProgress(progress, maxAngle) {
   const n = Math.max(-1, Math.min(1, (progress - 0.5) * 2));
   const curved = Math.sign(n) * Math.pow(Math.abs(n), 1.15);
-  const angle = curved * 12;
-  const maxInset = 3.2;
-  const amount = Math.abs(curved) * maxInset;
-
-  let topInset = 0;
-  let bottomInset = 0;
-  if (n < 0) bottomInset = amount;
-  else if (n > 0) topInset = amount;
-
-  return { angle, topInset, bottomInset };
+  const angle = curved * maxAngle;
+  return { angle };
 }
 
-function applyCardPose(el, { angle, topInset, bottomInset }) {
+function applyCardPose(el, { angle }) {
   const rad = (angle * Math.PI) / 180;
   const z = -Math.abs(angle) * 1.15;
   const y = Math.sin(rad) * 5;
-  const shade = 0.14 + (Math.abs(angle) / 12) * 0.14;
+  const shade = 0.14 + Math.min(Math.abs(angle) / 28, 1) * 0.14;
 
   el.style.transform = `translate3d(0, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${angle.toFixed(3)}deg)`;
-  el.style.clipPath = `polygon(${topInset}% 0%, ${100 - topInset}% 0%, ${100 - bottomInset}% 100%, ${bottomInset}% 100%)`;
+  el.style.clipPath = 'none';
   el.style.boxShadow = `0 ${(12 + Math.abs(angle) * 0.45).toFixed(1)}px ${(28 + Math.abs(angle)).toFixed(1)}px rgba(0,0,0,${shade.toFixed(3)})`;
 }
 
@@ -54,6 +48,10 @@ export default function ProjectFeatureRow({ project }) {
   const videoRef = useRef(null);
   const detailRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
+  const finePointer = usePrefersFinePointer();
+  const maxAngle = isMobile ? 45 : isTablet ? 60 : 75;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -63,13 +61,12 @@ export default function ProjectFeatureRow({ project }) {
     const { gsap, ScrollTrigger } = ensureGsap();
 
     if (shouldSkipMotion()) {
-      applyCardPose(shape, { angle: 0, topInset: 0, bottomInset: 0 });
+      applyCardPose(shape, { angle: 0 });
       return undefined;
     }
 
-    // Flat until ScrollTrigger has real measurements (avoids first-paint lean).
-    applyCardPose(shape, { angle: 0, topInset: 0, bottomInset: 0 });
-    gsap.set(shape, { transformPerspective: 1600, force3D: true });
+    applyCardPose(shape, { angle: 0 });
+    gsap.set(shape, { transformPerspective: isMobile ? 900 : 1600, force3D: true });
 
     const proxy = { p: 0 };
 
@@ -80,14 +77,14 @@ export default function ProjectFeatureRow({ project }) {
         trigger: root,
         start: 'top bottom',
         end: 'bottom top',
-        scrub: 0.85,
+        scrub: isMobile ? 0.55 : 0.85,
         invalidateOnRefresh: true,
         onRefresh: (self) => {
           proxy.p = self.progress;
-          applyCardPose(shape, poseFromProgress(self.progress));
+          applyCardPose(shape, poseFromProgress(self.progress, maxAngle));
         },
       },
-      onUpdate: () => applyCardPose(shape, poseFromProgress(proxy.p)),
+      onUpdate: () => applyCardPose(shape, poseFromProgress(proxy.p, maxAngle)),
     });
 
     const st = tween.scrollTrigger;
@@ -96,7 +93,7 @@ export default function ProjectFeatureRow({ project }) {
     const syncPose = () => {
       if (cancelled || !st) return;
       proxy.p = st.progress;
-      applyCardPose(shape, poseFromProgress(st.progress));
+      applyCardPose(shape, poseFromProgress(st.progress, maxAngle));
     };
 
     const refreshAndSync = () => {
@@ -104,7 +101,6 @@ export default function ProjectFeatureRow({ project }) {
       syncPose();
     };
 
-    // Defer refresh until layout/fonts settle — zoom was accidentally doing this.
     const raf1 = requestAnimationFrame(() => {
       requestAnimationFrame(refreshAndSync);
     });
@@ -118,7 +114,7 @@ export default function ProjectFeatureRow({ project }) {
       if (!img.complete) img.addEventListener('load', onImg, { once: true });
     });
 
-    window.addEventListener('resize', syncPose);
+    window.addEventListener('resize', refreshAndSync);
 
     return () => {
       cancelled = true;
@@ -127,12 +123,12 @@ export default function ProjectFeatureRow({ project }) {
       window.clearTimeout(t2);
       fontsReady?.catch?.(() => {});
       imgs.forEach((img) => img.removeEventListener('load', onImg));
-      window.removeEventListener('resize', syncPose);
+      window.removeEventListener('resize', refreshAndSync);
       tween.scrollTrigger?.kill();
       tween.kill();
       gsap.set(shape, { clearProps: 'transform,boxShadow,clipPath' });
     };
-  }, []);
+  }, [isMobile, isTablet, maxAngle]);
 
   useEffect(() => {
     const detail = detailRef.current;
@@ -172,20 +168,19 @@ export default function ProjectFeatureRow({ project }) {
   }, [hovered]);
 
   const handleEnter = () => {
+    if (!finePointer) return;
     setHovered(true);
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = true;
-    const play = video.play();
-    if (play?.catch) play.catch(() => {});
   };
 
   const handleLeave = () => {
+    if (!finePointer) return;
     setHovered(false);
-    const video = videoRef.current;
-    if (!video) return;
-    video.pause();
-    video.currentTime = 0;
+  };
+
+  const handleTap = (event) => {
+    if (finePointer) return;
+    if (event.target.closest('a')) return;
+    setHovered((v) => !v);
   };
 
   const cat = categoryLabel[project.category] || project.category || 'Project';
@@ -194,22 +189,27 @@ export default function ProjectFeatureRow({ project }) {
   return (
     <article
       ref={rootRef}
-      className="project-card relative mx-auto w-full max-w-[90rem]"
+      className="project-card relative mx-auto w-full max-w-[72rem]"
       data-cursor="hover"
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
+      onClick={handleTap}
     >
-      {/* Perspective on a non-GSAP-transformed wrapper so fadeUp on .project-card can't break 3D */}
-      <div className="w-full" style={{ perspective: '1600px', perspectiveOrigin: '50% 50%' }}>
+      <div
+        className="w-full"
+        style={{
+          perspective: isMobile ? '900px' : isTablet ? '1200px' : '1600px',
+          perspectiveOrigin: '50% 50%',
+        }}
+      >
         <div
           ref={shapeRef}
-          className="relative aspect-[16/7] w-full overflow-hidden rounded-[1.35rem] bg-zinc-900 sm:aspect-[21/9] sm:rounded-[1.5rem]"
+          className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-zinc-900 sm:aspect-[16/9] md:aspect-[16/8] lg:aspect-[2.1/1]"
           style={{
             transformOrigin: 'center center',
             transformStyle: 'preserve-3d',
-            willChange: 'transform, clip-path',
+            willChange: 'transform',
             backfaceVisibility: 'hidden',
-            clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
           }}
         >
           {image ? (
@@ -237,14 +237,14 @@ export default function ProjectFeatureRow({ project }) {
             />
           ) : null}
 
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/55 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/50 via-transparent to-transparent max-sm:hidden" />
 
-          <div className="absolute bottom-0 left-0 z-10 max-w-lg p-6 sm:p-8 lg:p-10">
-            <h3 className="text-3xl font-extrabold leading-[1.05] tracking-tight text-bone sm:text-4xl lg:text-5xl">
+          <div className="absolute bottom-0 left-0 z-10 max-w-lg p-4 sm:p-6 md:p-8 lg:p-10">
+            <h3 className="text-2xl font-extrabold leading-[1.05] tracking-tight text-bone sm:text-3xl md:text-4xl lg:text-5xl">
               {project.title}
             </h3>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-bone/65">
+            <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-bone/65 sm:mt-3 sm:text-xs sm:tracking-[0.18em]">
               {cat}
               {year ? ` · ${year}` : ''}
             </p>
@@ -252,7 +252,7 @@ export default function ProjectFeatureRow({ project }) {
 
           <div
             ref={detailRef}
-            className="absolute right-0 top-0 z-10 flex h-full max-w-sm flex-col justify-start p-6 pt-10 sm:p-8 sm:pt-12 lg:p-10"
+            className="absolute right-0 top-0 z-10 flex h-full max-w-[min(100%,20rem)] flex-col justify-start p-4 pt-8 sm:max-w-sm sm:p-8 sm:pt-12 lg:p-10"
             style={{ opacity: 0, transform: 'translateY(28px)' }}
             aria-hidden={!hovered}
           >
@@ -261,8 +261,9 @@ export default function ProjectFeatureRow({ project }) {
             </p>
             <Link
               to={`/work/${project.slug}`}
-              className="mt-6 inline-flex w-fit items-center justify-center rounded-full border border-bone/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-bone transition hover:border-accent hover:text-accent"
+              className="mt-4 inline-flex w-fit items-center justify-center rounded-full border border-bone/60 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-bone transition hover:border-accent hover:text-accent active:border-accent active:text-accent sm:mt-6 sm:px-5 sm:py-2.5 sm:text-xs"
               tabIndex={hovered ? 0 : -1}
+              onClick={(e) => e.stopPropagation()}
             >
               View project
             </Link>

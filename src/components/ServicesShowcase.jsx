@@ -2,9 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ensureGsap, shouldSkipMotion } from '../lib/gsapSetup';
 import { getServices, mediaUrl } from '../lib/api';
+import { useIsMobile, useIsTablet } from '../hooks/useMediaQuery';
 
-const COLLAPSED_H = 300;
-const EXPANDED_H = 440;
+function serviceHeights({ mobile, tablet }) {
+  if (mobile) return { collapsed: 220, expanded: 400 };
+  if (tablet) return { collapsed: 260, expanded: 420 };
+  return { collapsed: 300, expanded: 440 };
+}
 
 function mapService(item, index) {
   const n = String(index + 1).padStart(2, '0');
@@ -16,11 +20,12 @@ function mapService(item, index) {
   };
 }
 
-function ServiceCard({ item, active, onActivate }) {
+function ServiceCard({ item, active, onActivate, heights }) {
   const rootRef = useRef(null);
   const videoRef = useRef(null);
   const bodyRef = useRef(null);
   const closedRef = useRef(null);
+  const { collapsed: COLLAPSED_H, expanded: EXPANDED_H } = heights;
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -99,7 +104,7 @@ function ServiceCard({ item, active, onActivate }) {
         video.currentTime = 0;
       }
     }
-  }, [active]);
+  }, [active, COLLAPSED_H, EXPANDED_H]);
 
   return (
     <article
@@ -108,25 +113,25 @@ function ServiceCard({ item, active, onActivate }) {
       onMouseEnter={onActivate}
       onFocus={onActivate}
       onClick={onActivate}
-      className="relative flex w-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white p-5 shadow-sm sm:p-6"
+      className="relative flex w-full cursor-pointer flex-col overflow-hidden rounded-t-[10px] rounded-b-none bg-white px-4 pb-0 pt-4 shadow-sm sm:px-6 sm:pt-6"
       style={{ height: COLLAPSED_H }}
     >
       <div ref={closedRef} className="relative z-10 flex h-full flex-col">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
           {item.id}
         </span>
-        <h3 className="mt-auto text-lg font-bold tracking-tight text-ink sm:text-xl">{item.title}</h3>
+        <h3 className="mt-auto pb-4 text-2xl font-bold tracking-tight text-ink sm:pb-6 sm:text-3xl">{item.title}</h3>
       </div>
 
       <div
         ref={bodyRef}
-        className={`absolute inset-5 flex flex-col sm:inset-6 ${
+        className={`absolute inset-x-4 top-4 bottom-0 flex flex-col sm:inset-x-6 sm:top-6 ${
           active ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
         style={{ opacity: 0, transform: 'translateY(56px)' }}
         aria-hidden={!active}
       >
-        <div className="min-h-0 flex-1 overflow-hidden rounded-xl bg-ink/5">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-t-[10px] rounded-b-none bg-ink/5">
           <video
             ref={videoRef}
             className="h-full w-full object-cover"
@@ -212,17 +217,17 @@ function HeadingSwap({ text, subtitle }) {
   }, [text]);
 
   return (
-    <div className="relative min-h-[7.5rem] overflow-hidden text-center">
+    <div className="relative min-h-[5.5rem] overflow-hidden text-center sm:min-h-[7.5rem]">
       <div ref={wrapRef} className="relative">
         <h2
           ref={titleRef}
-          className="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl"
+          className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-6xl"
         >
           {text}
         </h2>
       </div>
       {subtitle ? (
-        <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-ink/55 sm:text-base">
+        <p className="mx-auto mt-3 max-w-lg px-1 text-sm leading-relaxed text-ink/55 sm:mt-4 sm:text-base">
           {subtitle}
         </p>
       ) : null}
@@ -233,6 +238,9 @@ function HeadingSwap({ text, subtitle }) {
 export default function ServicesShowcase() {
   const [services, setServices] = useState([]);
   const [activeId, setActiveId] = useState(null);
+  const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
+  const heights = serviceHeights({ mobile: isMobile, tablet: isTablet });
   const active = services.find((s) => s.id === activeId);
 
   useEffect(() => {
@@ -256,21 +264,21 @@ export default function ServicesShowcase() {
   if (!services.length) return null;
   return (
     <section className="bg-[#f3f3f3] text-ink">
-      <div className="mx-auto w-full max-w-[90rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-        <div className="mb-8 flex items-center justify-between gap-4">
+      <div className="mx-auto w-full max-w-[90rem] px-5 pb-0 pt-14 sm:px-8 sm:pt-16 md:px-10 md:pt-20 lg:px-10 lg:pt-24">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink">
             <span className="h-1.5 w-1.5 rounded-full bg-ink" aria-hidden />
             What we do
           </p>
           <Link
             to="/services"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/55 transition hover:text-accent"
+            className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/55 transition hover:text-accent sm:text-xs"
           >
             View all services →
           </Link>
         </div>
 
-        <div className="mb-10 sm:mb-12">
+        <div className="mb-8 sm:mb-12">
           <HeadingSwap
             text={active ? active.title : 'Services'}
             subtitle={
@@ -282,8 +290,8 @@ export default function ServicesShowcase() {
         </div>
 
         <div
-          className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
-          style={{ minHeight: EXPANDED_H }}
+          className="grid items-end gap-[5px] sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4"
+          style={{ minHeight: heights.expanded }}
           onMouseLeave={() => setActiveId(null)}
         >
           {services.map((item) => (
@@ -292,17 +300,20 @@ export default function ServicesShowcase() {
               item={item}
               active={activeId === item.id}
               onActivate={() => setActiveId(item.id)}
+              heights={heights}
             />
           ))}
         </div>
       </div>
 
       <div className="border-t border-ink/10 bg-ink">
-        <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between px-5 py-4 sm:px-8 lg:px-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-bone/70">Portfolio</p>
+        <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bone/70 sm:text-xs">
+            Portfolio
+          </p>
           <Link
             to="/work"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-bone/70 transition hover:text-accent"
+            className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bone/70 transition hover:text-accent sm:text-xs"
           >
             View our work →
           </Link>

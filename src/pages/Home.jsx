@@ -10,6 +10,7 @@ import TestimonialDrag from '../components/TestimonialDrag';
 import TeamMemberCard from '../components/TeamMemberCard';
 import { getHome, mediaUrl } from '../lib/api';
 import { ensureGsap, fadeUpOnScroll, fadeUpStagger, shouldSkipMotion } from '../lib/gsapSetup';
+import { useInteractiveHover } from '../hooks/useInteractiveHover';
 
 const stats = [
   { value: 25, suffix: '+', label: 'years in business' },
@@ -29,7 +30,7 @@ function PrincipleIcon({ name }) {
 
   if (name === 'target') {
     return (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...common}>
+      <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-11 sm:w-11" aria-hidden {...common}>
         <circle cx="12" cy="12" r="9" />
         <circle cx="12" cy="12" r="5" />
         <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
@@ -38,7 +39,7 @@ function PrincipleIcon({ name }) {
   }
   if (name === 'bulb') {
     return (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...common}>
+      <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-11 sm:w-11" aria-hidden {...common}>
         <path d="M9 18h6" />
         <path d="M10 21h4" />
         <path d="M12 3a6 6 0 0 0-3.5 10.7c.6.5 1 1.2 1.1 2h4.8c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z" />
@@ -47,7 +48,7 @@ function PrincipleIcon({ name }) {
   }
   if (name === 'thumb') {
     return (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...common}>
+      <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-11 sm:w-11" aria-hidden {...common}>
         <path d="M14 9V5a2 2 0 0 0-2-2l-4 9v9h9.3a2 2 0 0 0 2-1.7l1.2-7A2 2 0 0 0 18.5 9H14z" />
         <path d="M6 12v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h2z" />
       </svg>
@@ -55,14 +56,14 @@ function PrincipleIcon({ name }) {
   }
   if (name === 'phone') {
     return (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...common}>
+      <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-11 sm:w-11" aria-hidden {...common}>
         <rect x="7" y="2" width="10" height="20" rx="2" />
         <path d="M11 18h2" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden {...common}>
+    <svg viewBox="0 0 24 24" className="h-10 w-10 sm:h-11 sm:w-11" aria-hidden {...common}>
       <path d="M15 8.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1.5" />
       <path d="m15 9.5 5.2-3.1a1 1 0 0 1 1.5.9v9.4a1 1 0 0 1-1.5.9L15 14.5" />
     </svg>
@@ -70,15 +71,83 @@ function PrincipleIcon({ name }) {
 }
 
 function PrincipleCard({ item }) {
+  const { active, hoverProps } = useInteractiveHover({ toggleOnTouch: true });
+
   return (
-    <article className="flex aspect-[1.35/1] min-h-[190px] flex-col justify-between rounded-[1.5rem] bg-[#f0f0f0] p-6 sm:min-h-[200px] sm:p-7">
+    <article
+      {...hoverProps}
+      className={`flex aspect-[1.75/1] min-h-[140px] cursor-pointer flex-col justify-between rounded-[10px] bg-[#f0f0f0] p-5 transition duration-300 ease-out sm:min-h-[150px] sm:p-6 ${
+        active ? '-translate-y-2 shadow-lg' : ''
+      } hover:-translate-y-2 hover:shadow-lg active:-translate-y-2 active:shadow-lg`}
+    >
       <div className="flex items-start justify-between gap-4">
         <h3 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{item.title}</h3>
         <span className="shrink-0 text-ink">
           <PrincipleIcon name={item.icon} />
         </span>
       </div>
-      <p className="mt-6 max-w-[15rem] text-[13px] leading-relaxed text-ink/50">{item.copy}</p>
+      <p className="mt-4 w-full text-[13px] leading-relaxed text-ink/50">{item.copy}</p>
+    </article>
+  );
+}
+
+function ClientTile({ name }) {
+  const { active, hoverProps } = useInteractiveHover({ toggleOnTouch: true });
+
+  return (
+    <button
+      type="button"
+      {...hoverProps}
+      className={`flex aspect-square items-center justify-center rounded-[10px] bg-white px-2 text-center text-base font-bold tracking-wide transition duration-300 sm:text-lg md:text-xl ${
+        active ? 'bg-accent text-white shadow-md' : 'text-ink/70'
+      } hover:bg-accent hover:text-white hover:shadow-md active:bg-accent active:text-white active:shadow-md`}
+    >
+      {name}
+    </button>
+  );
+}
+
+function BlogPostCard({ post, featured }) {
+  const { active, hoverProps } = useInteractiveHover({ toggleOnTouch: true });
+
+  return (
+    <article
+      {...hoverProps}
+      className={`group flex cursor-pointer flex-col ${featured ? 'sm:col-span-2 lg:col-span-2' : 'lg:col-span-1'}`}
+    >
+      <div
+        className={`w-full overflow-hidden rounded-[10px] bg-ink/5 ${
+          featured
+            ? 'aspect-[16/10] lg:h-[420px] lg:aspect-auto'
+            : 'aspect-[16/10] lg:h-[220px] lg:aspect-auto'
+        }`}
+      >
+        <img
+          src={post.image}
+          alt=""
+          className={`h-full w-full object-cover transition duration-700 ${
+            active ? 'scale-[1.03]' : ''
+          } group-hover:scale-[1.03]`}
+          loading="lazy"
+        />
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <p className="text-[13px] text-ink/45">{post.date}</p>
+        <span className="shrink-0 rounded-md bg-accent px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white">
+          {post.tag}
+        </span>
+      </div>
+
+      <h3
+        className={`mt-3 w-fit font-bold leading-snug tracking-tight underline decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 ${
+          active ? 'decoration-accent' : 'decoration-transparent'
+        } hover:decoration-accent ${
+          featured ? 'text-2xl sm:text-[1.7rem]' : 'text-lg sm:text-xl'
+        }`}
+      >
+        {post.title}
+      </h3>
     </article>
   );
 }
@@ -309,13 +378,13 @@ export default function Home() {
               <h1 className="w-full max-w-full text-center font-extrabold lowercase leading-[0.88] tracking-tighter text-bone">
                 <span
                   ref={heroLine1Ref}
-                  className="block will-change-transform text-[clamp(3.5rem,14vw,11rem)]"
+                  className="block will-change-transform text-[clamp(2.75rem,13vw,11rem)]"
                 >
                   a video
                 </span>
                 <span
                   ref={heroLine2Ref}
-                  className="block will-change-transform text-[clamp(3.5rem,14vw,11rem)]"
+                  className="block will-change-transform text-[clamp(2.75rem,13vw,11rem)]"
                 >
                   agency
                 </span>
@@ -360,7 +429,7 @@ export default function Home() {
 
         {/* INTRO — light (not full-bleed; text indented like Framek SS) */}
         <section className="bg-white text-ink">
-          <div className="mx-auto w-full max-w-[90rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-28">
+            <div className="mx-auto w-full max-w-[90rem] px-5 py-16 sm:px-8 sm:py-18 md:px-10 md:py-20 lg:px-10 lg:py-28">
             {/* Label stays left; copy block sits on the right half */}
             <div className="mb-6">
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink">
@@ -369,10 +438,10 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="lg:pl-[28%]">
+            <div className="md:pl-[12%] lg:pl-[28%]">
               <h2
                 data-reveal-heading
-                className="w-full text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl lg:text-[2.65rem]"
+                className="w-full text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl md:text-[2.35rem] lg:text-[2.65rem]"
               >
                 We&apos;re a creative video agency that helps corporations and brands find their
                 voice and connect with their target audience.
@@ -424,7 +493,7 @@ export default function Home() {
               {introImages.map((src, index) => (
                 <div
                   key={`${index}-${src}`}
-                  className="aspect-[5/4] overflow-hidden rounded-2xl bg-ink/5 sm:rounded-3xl"
+                  className="aspect-[5/4] overflow-hidden rounded-[10px] bg-ink/5"
                 >
                   <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
                 </div>
@@ -438,11 +507,11 @@ export default function Home() {
 
         {/* PROJECTS — dark (Framek trapezoid cards) */}
         <section className="bg-[#2a2a2a] text-bone">
-          <div className="mx-auto w-full max-w-[90rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-            <div className="mb-12 text-center sm:mb-16">
+          <div className="mx-auto w-full max-w-[90rem] px-5 py-16 sm:px-8 sm:py-18 md:px-10 md:py-20 lg:px-10 lg:py-24">
+            <div className="mb-12 text-center sm:mb-14 md:mb-16">
               <h2
                 data-reveal-heading
-                className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
+                className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-5xl lg:text-6xl"
               >
                 Projects
               </h2>
@@ -456,7 +525,7 @@ export default function Home() {
             {error ? <p className="text-accent">{error}</p> : null}
 
             {!loading && !error ? (
-              <div ref={projectsRef} className="flex flex-col gap-10 sm:gap-14">
+              <div ref={projectsRef} className="flex flex-col gap-4 sm:gap-5">
                 {projects.map((project) => (
                   <ProjectFeatureRow key={project._id} project={project} />
                 ))}
@@ -474,9 +543,9 @@ export default function Home() {
         {/* PRINCIPLES + STATS — light (Framek-style) */}
         <section className="bg-white text-ink">
           <div className="section-y container-pad">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
               {/* Same footprint as one principle card */}
-              <div className="flex aspect-[1.35/1] min-h-[190px] flex-col justify-between sm:min-h-[200px] lg:pr-2">
+              <div className="flex min-h-[140px] flex-col justify-between sm:min-h-[160px] md:min-h-[180px] lg:aspect-[1.75/1] lg:pr-2">
                 <div>
                   <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink">
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-ink" aria-hidden />
@@ -484,7 +553,7 @@ export default function Home() {
                   </p>
                   <h2
                     data-reveal-heading
-                    className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-[2.75rem]"
+                    className="text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl md:text-[2.5rem]"
                   >
                     Committed to turning your ideas into reality
                   </h2>
@@ -530,7 +599,7 @@ export default function Home() {
         {/* AWARDS — full-bleed right carousel */}
         <section className="bg-[#f3f3f3] text-ink">
           <div className="section-y overflow-hidden">
-            <div className="container-pad mb-10 flex flex-col gap-6 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
+            <div className="container-pad mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between lg:mb-14">
               <div>
                 <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-ink" aria-hidden />
@@ -538,17 +607,17 @@ export default function Home() {
                 </p>
                 <h2
                   data-reveal-heading
-                  className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+                  className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl"
                 >
                   Awards
                 </h2>
               </div>
-              <p className="max-w-sm text-sm leading-relaxed text-ink/50 lg:pb-2 lg:text-right">
+              <p className="max-w-sm text-sm leading-relaxed text-ink/50 md:pb-2 md:text-right">
                 Efforts to receive worthy rewards, awards & recognition help us affirm our brand.
               </p>
             </div>
 
-            <div className="pl-5 sm:pl-8 lg:pl-[max(3rem,calc((100vw-90rem)/2+3rem))]">
+            <div className="pl-5 sm:pl-8 md:pl-10 lg:pl-[max(3rem,calc((100vw-90rem)/2+3rem))]">
               <AwardsCarousel awards={awards} />
             </div>
           </div>
@@ -573,7 +642,7 @@ export default function Home() {
             <div className="mb-12 text-center">
               <h2
                 data-reveal-heading
-                className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+                className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl"
               >
                 Team
               </h2>
@@ -584,7 +653,7 @@ export default function Home() {
 
             {loading ? <Loader label="Loading team" /> : null}
 
-            <div className="grid gap-4 pb-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            <div className="grid gap-4 pb-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
               {team.map((member) => (
                 <TeamMemberCard key={member._id} member={member} href="/about" />
               ))}
@@ -595,7 +664,7 @@ export default function Home() {
         {/* CLIENTS — light (Framek-style) */}
         <section className="bg-[#f5f5f5] text-ink">
           <div className="section-y container-pad">
-            <div className="mb-14 grid items-stretch gap-10 lg:grid-cols-[0.85fr_1.4fr] lg:gap-12">
+            <div className="mb-14 grid items-stretch gap-8 md:grid-cols-[0.9fr_1.2fr] md:gap-10 lg:grid-cols-[0.85fr_1.4fr] lg:gap-12">
               <div>
                 <p className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-ink" aria-hidden />
@@ -603,7 +672,7 @@ export default function Home() {
                 </p>
                 <h2
                   data-reveal-heading
-                  className="text-6xl font-extrabold tracking-tight sm:text-7xl lg:text-8xl"
+                  className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-8xl"
                 >
                   Clients
                 </h2>
@@ -642,15 +711,9 @@ export default function Home() {
               ) : null}
             </div>
 
-            <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 md:grid-cols-5 md:gap-1">
+            <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 md:gap-1">
               {clients.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  className="flex aspect-square items-center justify-center rounded-md bg-white px-2 text-center text-sm font-bold tracking-wide text-ink/70 transition duration-300 hover:bg-accent hover:text-white hover:shadow-md sm:text-base"
-                >
-                  {name}
-                </button>
+                <ClientTile key={name} name={name} />
               ))}
             </div>
           </div>
@@ -675,7 +738,7 @@ export default function Home() {
             <div className="mb-14 text-center">
               <h2
                 data-reveal-heading
-                className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+                className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl"
               >
                 Blog
               </h2>
@@ -687,45 +750,9 @@ export default function Home() {
 
             {/* SS: featured = 2 cols, two small = 1 col each; equal image height */}
             <div className="grid grid-cols-1 items-start gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {blogPosts.map((post, i) => {
-                const featured = i === 0;
-                return (
-                  <article
-                    key={`${post.title}-${i}`}
-                    className={`group flex flex-col ${featured ? 'sm:col-span-2 lg:col-span-2' : 'lg:col-span-1'}`}
-                  >
-                    <div
-                      className={`w-full overflow-hidden rounded-[1rem] bg-ink/5 ${
-                        featured
-                          ? 'aspect-[16/10] lg:h-[420px] lg:aspect-auto'
-                          : 'aspect-[16/10] lg:h-[220px] lg:aspect-auto'
-                      }`}
-                    >
-                      <img
-                        src={post.image}
-                        alt=""
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
-                        loading="lazy"
-                      />
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <p className="text-[13px] text-ink/45">{post.date}</p>
-                      <span className="shrink-0 rounded-md bg-accent px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white">
-                        {post.tag}
-                      </span>
-                    </div>
-
-                    <h3
-                      className={`mt-3 w-fit font-bold leading-snug tracking-tight underline decoration-transparent decoration-1 underline-offset-[6px] transition-[text-decoration-color] duration-300 hover:decoration-accent ${
-                        featured ? 'text-2xl sm:text-[1.7rem]' : 'text-lg sm:text-xl'
-                      }`}
-                    >
-                      {post.title}
-                    </h3>
-                  </article>
-                );
-              })}
+              {blogPosts.map((post, i) => (
+                <BlogPostCard key={`${post.title}-${i}`} post={post} featured={i === 0} />
+              ))}
             </div>
           </div>
         </section>

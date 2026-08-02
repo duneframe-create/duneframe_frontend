@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useInteractiveHover } from '../hooks/useInteractiveHover';
 
 function LaurelBadge({ lines }) {
   return (
-    <div className="relative mx-auto flex h-[11rem] w-[11rem] items-center justify-center lg:h-[12.5rem] lg:w-[12.5rem]">
+    <div className="relative mx-auto flex h-[12.5rem] w-[12.5rem] items-center justify-center lg:h-[14rem] lg:w-[14rem]">
       <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full text-ink" aria-hidden>
         <path
           d="M60 14c-8 10-18 20-22 36-3 12-1 24 6 34"
@@ -47,8 +48,15 @@ function LaurelBadge({ lines }) {
 
 function AwardCard({ award }) {
   const lines = String(award.badge || '').split('\n').filter(Boolean);
+  const { active, hoverProps } = useInteractiveHover({ toggleOnTouch: true });
+
   return (
-    <article className="relative flex h-[380px] w-full select-none flex-col justify-between overflow-hidden bg-white p-7 sm:h-[420px] sm:p-9 lg:h-[460px] lg:p-10">
+    <article
+      {...hoverProps}
+      className={`relative flex h-[360px] w-full select-none flex-col justify-between overflow-hidden rounded-[10px] bg-white p-6 transition duration-300 sm:h-[420px] sm:p-8 md:h-[460px] md:p-9 lg:h-[520px] lg:p-10 ${
+        active ? '-translate-y-2 shadow-lg' : ''
+      } hover:-translate-y-2 hover:shadow-lg active:-translate-y-2`}
+    >
       <div className="flex items-start justify-between">
         <span className="text-6xl font-extrabold leading-none tracking-tight text-ink/[0.08] sm:text-7xl lg:text-8xl">
           {award.year}
@@ -168,10 +176,11 @@ export default function AwardsCarousel({ awards }) {
     document.body.style.userSelect = 'none';
   };
 
-  // Card width ~42% of viewport so ~2.2 cards visible
+  // ~2 cards visible on desktop; ~1.6 on tablet
   const cardStyle = {
-    width: 'min(560px, 42vw)',
-    minWidth: '280px',
+    width: 'min(640px, 52vw)',
+    minWidth: 'min(100%, 300px)',
+    maxWidth: '640px',
     flexShrink: 0,
   };
 

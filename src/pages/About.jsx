@@ -102,7 +102,7 @@ export default function About() {
           {error ? <p className="text-accent">{error}</p> : null}
 
           {!loading && !error ? (
-            <div className="grid gap-6 pb-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-6 pb-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {team.map((member) => (
                 <TeamMemberCard key={member._id} member={member} href="/contact" />
               ))}

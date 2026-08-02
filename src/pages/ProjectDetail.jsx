@@ -4,6 +4,7 @@ import Loader from '../components/Loader';
 import PageTransition from '../components/PageTransition';
 import { getProjectBySlug, getProjects } from '../lib/api';
 import { fadeUpOnScroll } from '../lib/gsapSetup';
+import { smoothScrollTo } from '../components/SmoothScroll';
 
 const categoryLabel = {
   Commercial: 'Commercial',
@@ -31,7 +32,7 @@ export default function ProjectDetail() {
 
   useEffect(() => {
     let active = true;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollTo(0, { immediate: true });
 
     (async () => {
       setLoading(true);
@@ -114,14 +115,14 @@ export default function ProjectDetail() {
             <div className="absolute inset-0 bg-zinc-900" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-black/30" />
-          <div className="container-pad relative z-10 flex min-h-[70vh] items-end pb-12">
+          <div className="container-pad relative z-10 flex min-h-[55vh] items-end pb-10 pt-28 sm:min-h-[70vh] sm:pb-12">
             <div>
               <p className="label-eyebrow mb-4">
                 {categoryLabel[project.category] || project.category}
               </p>
               <h1
                 data-reveal-heading
-                className="max-w-4xl text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+                className="max-w-4xl text-3xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
               >
                 {project.title}
               </h1>
@@ -133,7 +134,7 @@ export default function ProjectDetail() {
           <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
             <div>
               <p className="label-eyebrow mb-4">About the project</p>
-              <p className="max-w-3xl whitespace-pre-line text-lg leading-relaxed text-bone/75">
+              <p className="max-w-3xl whitespace-pre-line text-base leading-relaxed text-bone/75 sm:text-lg">
                 {project.description || 'No description provided.'}
               </p>
               {project.videoUrl ? (

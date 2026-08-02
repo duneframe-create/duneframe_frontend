@@ -38,7 +38,7 @@ export default function CountUpStat({ value, suffix = '', label, className = '',
   if (theme === 'principles') {
     return (
       <div ref={ref} className={`text-left ${className}`}>
-        <p className="text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">
+        <p className="text-6xl font-extrabold tracking-tight text-ink sm:text-7xl lg:text-8xl">
           {display}
           {suffix}
         </p>

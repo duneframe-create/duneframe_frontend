@@ -119,7 +119,7 @@ export default function Work() {
 
         {!loading && !error ? (
           projects.length ? (
-            <div ref={gridRef} className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div ref={gridRef} className="mt-8 grid gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
               {projects.map((project) => (
                 <ProjectCard key={project._id} project={project} />
               ))}

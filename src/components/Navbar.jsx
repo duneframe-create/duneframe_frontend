@@ -60,6 +60,15 @@ export default function Navbar() {
     if (open) setHidden(false);
   }, [open]);
 
+  // Close mobile menu on resize to desktop
+  useEffect(() => {
+    const onResize = () => {
+      if (window.matchMedia('(min-width: 1024px)').matches) setOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const linkClass = ({ isActive }) =>
     `text-xs font-semibold uppercase tracking-[0.18em] transition hover:text-accent sm:text-sm ${
       isActive ? 'text-accent' : 'text-bone/85'
@@ -82,7 +91,7 @@ export default function Navbar() {
           DUNE FRAME<span className="text-accent">.</span>
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-5 md:gap-6 lg:flex xl:gap-7">
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.end} className={linkClass}>
               {link.label}
@@ -125,7 +134,7 @@ export default function Navbar() {
       </div>
 
       {open ? (
-        <div className="border-t border-white/10 bg-ink lg:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-ink lg:hidden">
           <nav className="container-pad flex flex-col gap-5 py-8">
             {links.map((link) => (
               <NavLink

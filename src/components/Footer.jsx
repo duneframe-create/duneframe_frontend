@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getSettings } from '../lib/api';
+import { smoothScrollTo } from './SmoothScroll';
 
 const mainLinks = [
   { to: '/', label: 'Home' },
@@ -133,7 +134,7 @@ export default function Footer() {
 
         <div className="mt-16 flex justify-end lg:mt-20">
           <div className="w-full max-w-xl lg:max-w-2xl">
-            <h2 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+            <h2 className="text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
               Let&apos;s collaborate
             </h2>
             <div className="mt-5 h-px w-full bg-white/25" aria-hidden />
@@ -188,8 +189,8 @@ export default function Footer() {
       <button
         type="button"
         aria-label="Back to top"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`fixed bottom-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white shadow-lg transition hover:bg-[#ff6f3d] ${
+        onClick={() => smoothScrollTo(0)}
+        className={`fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white shadow-lg transition hover:bg-[#ff6f3d] sm:bottom-6 sm:right-6 ${
           showTop ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
